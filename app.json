@@ -11,7 +11,7 @@
   "permissions": ["relay:read", "relay:deploy", "servers:read", "fs:pick", "clipboard:write"],
   "entry": {
     "type": "bundle",
-    "url": "https://imore-fun.github.io/servercraft-app-relay/app.js",
+    "url": "https://cdn.jsdelivr.net/gh/imore-fun/servercraft-app-relay@main/dist/app.js",
     "format": "classic"
   },
   "window": { "defaultWidth": 1200, "defaultHeight": 800, "singleton": true }

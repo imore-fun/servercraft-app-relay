@@ -100,7 +100,7 @@ pnpm dev
 5. **把仓库根 `app.json` 里的 `entry.url` 改成你自己的 Pages 地址**，例如：
 
    ```json
-   "entry": { "type": "bundle", "url": "https://imore-fun.github.io/servercraft-app-relay/app.js", "format": "classic" }
+   "entry": { "type": "bundle", "url": "https://cdn.jsdelivr.net/gh/imore-fun/servercraft-app-relay@main/dist/app.js", "format": "classic" }
    ```
 
 6. 在应用市场索引仓库的 `marketplace.json` 里登记：
