@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>出口网络 · ServerCraft Relay</title>
+    <!--
+      注意：这里不引宿主 SDK（ServerCraft 加载 bundle 时会先注入
+      /plugins/servercraft-plugin-sdk.js，再执行 dist/app.js）。
+      index.html 仅用于本地 `pnpm dev` 调试。
+    -->
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

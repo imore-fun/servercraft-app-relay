@@ -1,0 +1,18 @@
+{
+  "schema": "servercraft.app/2",
+  "id": "relay",
+  "title": "出口网络",
+  "icon": "Connection",
+  "category": "network",
+  "description": "RelayCraft 出口网络运营控制台：部署控制面/节点，管理用户、用量与审计",
+  "version": "0.1.0",
+  "author": "ServerCraft",
+  "minHostVersion": "0.1.1",
+  "permissions": ["relay:read", "relay:deploy", "servers:read", "fs:pick", "clipboard:write"],
+  "entry": {
+    "type": "bundle",
+    "url": "https://kangbuwen.github.io/servercraft-app-relay/app.js",
+    "format": "classic"
+  },
+  "window": { "defaultWidth": 1200, "defaultHeight": 800, "singleton": true }
+}
