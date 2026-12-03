@@ -39,6 +39,9 @@ function ensureMountPoint(): HTMLElement {
 
 app.mount(ensureMountPoint())
 
+// 宿主用它做「bundle 是否真的启动」的看门狗（见 pluginBundle.ts）
+;(window as unknown as { __SC_APP_BOOTED?: boolean }).__SC_APP_BOOTED = true
+
 /** 应用主题（bundle 有自己的 document，无法读取宿主 DOM，只能靠 ready 信息） */
 function applyTheme(theme: unknown): void {
   const next =
