@@ -17,7 +17,7 @@
   ],
   "entry": {
     "type": "bundle",
-    "url": "https://cdn.jsdelivr.net/gh/imore-fun/servercraft-app-relay@main/dist/app.js",
+    "url": "https://cdn.jsdelivr.net/gh/imore-fun/servercraft-app-relay@v0.1.1/dist/app.js",
     "format": "classic"
   },
   "window": {
