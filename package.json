@@ -1,7 +1,7 @@
 {
   "name": "servercraft-app-relay",
   "private": true,
-  "version": "0.1.2",
+  "version": "0.1.3",
   "type": "module",
   "description": "ServerCraft 应用市场 bundle 应用：Relay（出口网络）运营控制台",
   "scripts": {

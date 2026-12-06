@@ -260,6 +260,13 @@
       },
       "resourcesMissing": "未找到随应用内置的 Linux 二进制（resources/relay）。请重新构建/更新 ServerCraft，或在下方选择本地文件。",
       "resourcesReady": "内置二进制已就绪：{dir}"
+    },
+    "update": {
+      "button": "检查更新",
+      "checking": "检查中…",
+      "latest": "已是最新版本（v{version}）",
+      "updated": "已更新到 v{version}，应用将重新加载",
+      "failed": "更新失败：{error}"
     }
   },
   "common": {

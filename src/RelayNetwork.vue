@@ -19,6 +19,7 @@ import type { UnlistenFn } from '@tauri-apps/api/event'
 import { open } from '@tauri-apps/plugin-dialog'
 import { CopyDocument, Download, Plus, QuestionFilled, RefreshRight, Upload } from '@element-plus/icons-vue'
 import * as relayApi from '@/api/relay'
+import sc from '@/api/sdk'
 import { useRelayStore, useServerStore } from '@/stores'
 import type {
   RelayCreateUserRequest,
@@ -49,6 +50,9 @@ const relay = useRelayStore()
 
 const tauriMissing = !relayApi.isTauriRuntime()
 const errorMessage = relayApi.errorMessage
+const updatingApp = ref(false)
+const APP_UPDATE_MANIFEST =
+  'https://cdn.jsdelivr.net/gh/imore-fun/servercraft-app-relay@main/app.json'
 
 const activeTab = ref<TabName>('overview')
 const controlServerId = ref('')
@@ -764,6 +768,30 @@ const startNodeInstall = async () => {
   }
 }
 
+const checkAndUpdateApp = async () => {
+  if (updatingApp.value) return
+  updatingApp.value = true
+  try {
+    const url = `${APP_UPDATE_MANIFEST}?t=${Date.now()}`
+    const result = (await sc.request(
+      'apps.update',
+      { manifestUrl: url },
+      { timeoutMs: 30_000 }
+    )) as { updated?: boolean; currentVersion?: string; latestVersion?: string }
+    if (result?.updated) {
+      ElMessage.success(t('relay.update.updated', { version: result.latestVersion ?? '' }))
+    } else {
+      ElMessage.info(
+        t('relay.update.latest', { version: result?.currentVersion ?? '' })
+      )
+    }
+  } catch (error) {
+    ElMessage.warning(t('relay.update.failed', { error: errorMessage(error) }))
+  } finally {
+    updatingApp.value = false
+  }
+}
+
 onBeforeUnmount(() => {
   controlUnlisten?.()
   nodeUnlisten?.()
@@ -774,6 +802,13 @@ onBeforeUnmount(() => {
   <div class="relay-page">
     <PageHeader :title="t('relay.title')" :description="t('relay.description')">
       <template #actions>
+        <el-button
+          :icon="RefreshRight"
+          :loading="updatingApp"
+          @click="checkAndUpdateApp"
+        >
+          {{ t('relay.update.button') }}
+        </el-button>
         <el-select
           v-model="controlServerId"
           class="server-select"

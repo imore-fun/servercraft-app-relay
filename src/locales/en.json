@@ -260,6 +260,13 @@
       },
       "resourcesMissing": "Bundled Linux binaries were not found (resources/relay). Rebuild or update ServerCraft, or pick a local file below.",
       "resourcesReady": "Bundled binaries ready: {dir}"
+    },
+    "update": {
+      "button": "Check for updates",
+      "checking": "Checking…",
+      "latest": "Already up to date (v{version})",
+      "updated": "Updated to v{version}; the app will reload",
+      "failed": "Update failed: {error}"
     }
   },
   "common": {
