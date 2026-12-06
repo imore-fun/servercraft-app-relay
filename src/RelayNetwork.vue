@@ -52,7 +52,7 @@ const tauriMissing = !relayApi.isTauriRuntime()
 const errorMessage = relayApi.errorMessage
 const updatingApp = ref(false)
 const APP_UPDATE_MANIFEST =
-  'https://cdn.jsdelivr.net/gh/imore-fun/servercraft-app-relay@main/app.json'
+  'https://imore-fun.github.io/servercraft-app-relay/app.json'
 
 const activeTab = ref<TabName>('overview')
 const controlServerId = ref('')

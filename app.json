@@ -5,7 +5,7 @@
   "icon": "Connection",
   "category": "network",
   "description": "RelayCraft 出口网络运营控制台：部署控制面/节点，管理用户、用量与审计",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "author": "ServerCraft",
   "minHostVersion": "0.1.1",
   "permissions": [
@@ -18,7 +18,7 @@
   ],
   "entry": {
     "type": "bundle",
-    "url": "https://cdn.jsdelivr.net/gh/imore-fun/servercraft-app-relay@v0.1.3/dist/app.js",
+    "url": "https://imore-fun.github.io/servercraft-app-relay/app.js?v=0.1.4",
     "format": "classic"
   },
   "window": {
