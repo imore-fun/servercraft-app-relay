@@ -17,7 +17,7 @@ import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { UnlistenFn } from '@tauri-apps/api/event'
 import { open } from '@tauri-apps/plugin-dialog'
-import { CopyDocument, Download, Plus, RefreshRight, Upload } from '@element-plus/icons-vue'
+import { CopyDocument, Download, Plus, QuestionFilled, RefreshRight, Upload } from '@element-plus/icons-vue'
 import * as relayApi from '@/api/relay'
 import { useRelayStore, useServerStore } from '@/stores'
 import type {
@@ -604,6 +604,7 @@ const nodeForm = reactive({
   enableBbr: false,
   binaryPath: '',
   pluginEnabled: false,
+  plugin: 'relay-ws-plugin',
   pluginOpts: '',
   pluginBinaryPath: ''
 })
@@ -621,13 +622,23 @@ const nodeServer = computed(
   () => servers.value.find((item) => item.id === nodeForm.serverId) ?? null
 )
 
+const defaultPluginOpts = (host: string) =>
+  `host=${host.trim() || 'relay.example.com'};path=/ws;insecure`
+
 const prefillNodeServer = () => {
   const server = nodeServer.value
   if (!server) return
   nodeForm.name = server.name
   nodeForm.address = server.host
   if (!nodeForm.pluginOpts.trim() || nodeForm.pluginOpts.includes('relay.local')) {
-    nodeForm.pluginOpts = `host=${server.host};path=/relay`
+    nodeForm.pluginOpts = defaultPluginOpts(server.host)
+  }
+}
+
+const onPluginToggle = (enabled: boolean) => {
+  if (!enabled) return
+  if (!nodeForm.pluginOpts.trim()) {
+    nodeForm.pluginOpts = defaultPluginOpts(nodeForm.address || nodeServer.value?.host || '')
   }
 }
 
@@ -648,8 +659,9 @@ const openNodeWizard = () => {
   nodeForm.enableBbr = false
   nodeForm.binaryPath = ''
   nodeForm.pluginEnabled = false
+  nodeForm.plugin = 'relay-ws-plugin'
   nodeForm.pluginBinaryPath = ''
-  nodeForm.pluginOpts = 'host=relay.local;path=/relay'
+  nodeForm.pluginOpts = ''
   prefillNodeServer()
   nodeVisible.value = true
 }
@@ -698,6 +710,14 @@ const startNodeInstall = async () => {
     ElMessage.warning(t('relay.wizard.portRangeInvalid'))
     return
   }
+  if (
+    nodeForm.pluginEnabled &&
+    nodeForm.plugin === 'v2ray-plugin' &&
+    !nodeForm.pluginBinaryPath.trim()
+  ) {
+    ElMessage.warning(t('relay.wizard.node.pluginBinaryRequired'))
+    return
+  }
   nodeStep.value = 1
   nodeInstalling.value = true
   nodeError.value = ''
@@ -723,7 +743,7 @@ const startNodeInstall = async () => {
       portMax: nodeForm.portMax,
       enableBbr: nodeForm.enableBbr,
       binaryPath: nodeForm.binaryPath.trim() || null,
-      plugin: nodeForm.pluginEnabled ? 'v2ray-plugin' : null,
+      plugin: nodeForm.pluginEnabled ? nodeForm.plugin : null,
       pluginOpts: nodeForm.pluginEnabled ? nodeForm.pluginOpts.trim() || null : null,
       pluginBinaryPath: nodeForm.pluginEnabled ? nodeForm.pluginBinaryPath.trim() || null : null
     })
@@ -1305,34 +1325,6 @@ onBeforeUnmount(() => {
               />
               <p class="field-hint">{{ t('relay.wizard.control.publicNamesHint') }}</p>
             </el-form-item>
-            <div class="switch-row">
-              <el-switch v-model="nodeForm.pluginEnabled" />
-              <div class="switch-text">
-                <span class="switch-label">{{ t('relay.wizard.node.plugin') }}</span>
-                <span class="field-hint">{{ t('relay.wizard.node.pluginHint') }}</span>
-              </div>
-            </div>
-            <template v-if="nodeForm.pluginEnabled">
-              <el-form-item :label="t('relay.wizard.node.pluginOpts')">
-                <el-input
-                  v-model="nodeForm.pluginOpts"
-                  placeholder="host=relay.example.com;path=/abcd"
-                />
-                <p class="field-hint">{{ t('relay.wizard.node.pluginOptsHint') }}</p>
-              </el-form-item>
-              <el-form-item :label="t('relay.wizard.node.pluginBinary')">
-                <div class="path-row">
-                  <el-input
-                    v-model="nodeForm.pluginBinaryPath"
-                    :placeholder="t('relay.wizard.node.pluginBinaryPlaceholder')"
-                  />
-                  <el-button @click="chooseNodePluginBinary">
-                    {{ t('relay.actions.chooseFile') }}
-                  </el-button>
-                </div>
-                <p class="field-hint">{{ t('relay.wizard.node.pluginBinaryHint') }}</p>
-              </el-form-item>
-            </template>
             <el-alert
               v-if="bundle && !bundle.ready"
               type="warning"
@@ -1524,25 +1516,79 @@ onBeforeUnmount(() => {
               </div>
             </div>
             <div class="switch-row">
-              <el-switch v-model="nodeForm.pluginEnabled" />
+              <el-switch v-model="nodeForm.pluginEnabled" @change="onPluginToggle" />
               <div class="switch-text">
-                <span class="switch-label">{{ t('relay.wizard.node.plugin') }}</span>
+                <span class="switch-label">
+                  {{ t('relay.wizard.node.plugin') }}
+                  <el-tooltip :content="t('relay.wizard.node.pluginHelp')" placement="top">
+                    <el-icon class="help-icon"><QuestionFilled /></el-icon>
+                  </el-tooltip>
+                </span>
                 <span class="field-hint">{{ t('relay.wizard.node.pluginHint') }}</span>
               </div>
             </div>
             <template v-if="nodeForm.pluginEnabled">
-              <el-form-item :label="t('relay.wizard.node.pluginOpts')">
+              <el-form-item>
+                <template #label>
+                  <span class="label-with-help">
+                    {{ t('relay.wizard.node.pluginType') }}
+                    <el-tooltip :content="t('relay.wizard.node.pluginTypeHelp')" placement="top">
+                      <el-icon class="help-icon"><QuestionFilled /></el-icon>
+                    </el-tooltip>
+                  </span>
+                </template>
+                <el-select v-model="nodeForm.plugin" class="w-full">
+                  <el-option
+                    :label="t('relay.wizard.node.pluginTypeRelay')"
+                    value="relay-ws-plugin"
+                  />
+                  <el-option
+                    :label="t('relay.wizard.node.pluginTypeV2ray')"
+                    value="v2ray-plugin"
+                  />
+                </el-select>
+                <p class="field-hint">{{ t('relay.wizard.node.pluginTypeHint') }}</p>
+              </el-form-item>
+              <el-form-item>
+                <template #label>
+                  <span class="label-with-help">
+                    {{ t('relay.wizard.node.pluginOpts') }}
+                    <el-tooltip :content="t('relay.wizard.node.pluginOptsHelp')" placement="top">
+                      <el-icon class="help-icon"><QuestionFilled /></el-icon>
+                    </el-tooltip>
+                  </span>
+                </template>
                 <el-input
                   v-model="nodeForm.pluginOpts"
-                  placeholder="host=relay.example.com;path=/abcd"
+                  placeholder="host=relay.example.com;path=/ws;insecure"
                 />
                 <p class="field-hint">{{ t('relay.wizard.node.pluginOptsHint') }}</p>
               </el-form-item>
-              <el-form-item :label="t('relay.wizard.node.pluginBinary')">
+              <el-alert
+                v-if="nodeForm.pluginOpts.includes('insecure')"
+                :title="t('relay.wizard.node.pluginInsecureWarning')"
+                type="warning"
+                :closable="false"
+                show-icon
+                class="plugin-warning"
+              />
+              <el-form-item>
+                <template #label>
+                  <span class="label-with-help">
+                    {{ t('relay.wizard.node.pluginBinary') }}
+                    <el-tooltip :content="t('relay.wizard.node.pluginBinaryHelp')" placement="top">
+                      <el-icon class="help-icon"><QuestionFilled /></el-icon>
+                    </el-tooltip>
+                  </span>
+                </template>
                 <div class="path-row">
                   <el-input
                     v-model="nodeForm.pluginBinaryPath"
-                    :placeholder="t('relay.wizard.node.pluginBinaryPlaceholder')"
+                    :placeholder="
+                      nodeForm.plugin === 'relay-ws-plugin'
+                        ? t('relay.wizard.node.pluginBinaryAutoPlaceholder')
+                        : t('relay.wizard.node.pluginBinaryPlaceholder')
+                    "
                   />
                   <el-button @click="chooseNodePluginBinary">
                     {{ t('relay.actions.chooseFile') }}
@@ -1807,6 +1853,19 @@ onBeforeUnmount(() => {
   margin-bottom: 4px;
 }
 
+.label-with-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.help-icon {
+  cursor: help;
+  color: var(--el-text-color-secondary);
+  outline: none;
+}
+.plugin-warning {
+  margin-bottom: 12px;
+}
 .field-hint {
   margin: 4px 0 0;
   font-size: 12px;
